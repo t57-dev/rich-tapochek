@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rich Clicker</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+  background:#111;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+#money {
+  font-size:32px;
+  margin:20px;
+}
+button {
+  padding:15px;
+  font-size:18px;
+  margin:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>💰 RICH DAD CLICKER</h1>
+<div id="money">0</div>
+
+<button onclick="clickMoney()">💵 Заработать</button>
+<button onclick="buyIncome()">📈 Купить пассив (1000$)</button>
+<button onclick="buyStars()">⭐ 100M за 10 Stars</button>
+
+<script>
+
+let money = parseFloat(localStorage.getItem("money")) || 0;
+let incomePerClick = parseFloat(localStorage.getItem("incomePerClick")) || 1;
+let incomePerSecond = parseFloat(localStorage.getItem("incomePerSecond")) || 0;
+let lastLogin = parseInt(localStorage.getItem("lastLogin")) || Date.now();
+
+function updateUI(){
+  document.getElementById("money").innerText = Math.floor(money) + "$";
+}
+
+function clickMoney(){
+  money += incomePerClick;
+  save();
+}
+
+function buyIncome(){
+  if(money >= 1000){
+    money -= 1000;
+    incomePerSecond += 5;
+    save();
+  }
+}
+
+function save(){
+  localStorage.setItem("money", money);
+  localStorage.setItem("incomePerClick", incomePerClick);
+  localStorage.setItem("incomePerSecond", incomePerSecond);
+  localStorage.setItem("lastLogin", Date.now());
+  updateUI();
+}
+
+function offlineIncome(){
+  let now = Date.now();
+  let diff = (now - lastLogin) / 1000;
+  money += diff * incomePerSecond;
+  save();
+}
+
+function buyStars(){
+  Telegram.WebApp.openInvoice("INVOICE_LINK_HERE");
+}
+
+offlineIncome();
+updateUI();
+
+setInterval(()=>{
+  money += incomePerSecond;
+  save();
+},1000);
+
+</script>
+</body>
+</html>
